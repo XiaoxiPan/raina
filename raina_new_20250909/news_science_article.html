@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raina Biosciences Unveils Breakthrough Generative AI Platform for mRNA Therapeutics - Featured in Science
+    </title>
+
+    <style>
+        @font-face {
+            font-family: 'Gilroy';
+            src: url('./Fonts/Gilroy-ExtraBold.otf') format('opentype');
+            font-weight: 900;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'Gilroy';
+            src: url('./Fonts/gilroy-semi-bold.woff2') format('woff2'), url('./Fonts/gilroy-semi-bold.woff') format('woff');
+            font-weight: 800;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'Gilroy';
+            src: url('./Fonts/Gilroy-Light.otf') format('opentype');
+            font-weight: 300;
+            font-style: normal;
+        }
+
+        :root {
+            --primary-blue: #2563eb;
+            --accent-orange: #f97316;
+            --dark-bg: #0f172a;
+            --dark-surface: #1e293b;
+            --light-bg: #f8fafc;
+            --light-surface: #ffffff;
+            --text-primary-dark: #ffffff;
+            --text-secondary-dark: rgba(255, 255, 255, 0.7);
+            --text-primary-light: #1e293b;
+            --text-secondary-light: #64748b;
+            --border-dark: rgba(255, 255, 255, 0.1);
+            --border-light: #e2e8f0;
+            --shadow-dark: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            --shadow-light: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 全局样式修改为白底黑字 */
+        body {
+            font-family: 'Gilroy', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-weight: 300;
+            background-color: white;
+            color: black;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-dark);
+            transition: all 0.3s ease;
+        }
+
+        .nav-container {
+            width: 100%;                    /* 移除最大宽度限制，允许等比例拉宽 */
+            margin: 0 auto;
+            padding: 0 4vw;                 /* 使用视口单位，保持等比例 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2.67rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary-dark);
+            font-weight: 300;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-orange);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background: var(--accent-orange);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+
+        /* LinkedIn Logo in Navigation */
+        .nav-linkedin-logo {
+            height: 24px;
+            width: 24px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            opacity: 0.8;
+        }
+
+        .linkedin-link:hover .nav-linkedin-logo {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .linkedin-link::after {
+            display: none; /* Remove underline effect for LinkedIn logo */
+        }
+
+        /* LinkedIn Logo in News Section */
+        .news-linkedin-logo {
+            height: 20px;
+            width: 20px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            opacity: 0.8;
+            margin-left: 0.5rem;
+        }
+
+        .news-linkedin-link:hover .news-linkedin-logo {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .news-linkedin-link {
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Featured Box - 修改为白色背景 */
+        .featured-box {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(59, 130, 246, 0.02));
+            border-left: 4px solid var(--primary-blue);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-radius: 0 12px 12px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Footer - 修改为白色背景 */
+        footer {
+            background-color: var(--dark-bg);
+            border-top: 1px solid var(--border-dark);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        /* 调整页脚文字颜色 */
+        .footer-text, .footer-copyright {
+            color: var(--text-secondary-dark);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            color: var(--accent-orange);
+        }
+
+        .logo .highlight {
+            color: var(--primary-blue);
+        }
+
+        /* Main Content */
+        main {
+            margin-top: 70px;
+            /* 为导航栏预留空间，与主页保持一致的高度 */
+            padding: 3rem 2rem;
+        }
+
+        .news-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 6rem;
+            background: var(--light-surface);
+            /* 白色内容背景 */
+            border-radius: 20px;
+            box-shadow: var(--shadow-light);
+        }
+
+        .news-header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 1.5rem;
+        }
+
+        .news-title {
+            font-size: 2.25rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            color: var(--text-primary-light);
+            /* 深色文字 */
+        }
+
+        .news-meta {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            color: var(--text-secondary-light);
+            font-size: 1.1rem;
+        }
+
+        .news-date {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .news-source {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .news-content {            
+            margin-bottom: 2rem;
+        }
+
+        .news-content p {
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem; /* 原1.1rem，已调大一号 */
+            line-height: 1.7;
+            color: var(--text-primary-light); /* 深色文字 */
+        }
+
+        .news-content h3 {
+            margin: 2rem 0 1rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+        }
+
+        /* 为li标签添加白底黑字样式 */
+        .news-content ul {
+            margin: 1.5rem 0;
+            padding-left: 1.5rem;
+            background-color: white; /* 白色背景 */
+        }
+
+        .news-content ul li {
+            margin-bottom: 0.75rem;
+            line-height: 1.6;
+            color: black; /* 黑色文字 */
+            background-color: white; /* 白色背景 */
+            font-size: 1.2rem; /* 与正文段落保持一致的字体大小 */
+        }
+
+        /* 嵌套列表的样式 */
+        .news-content ul ul {
+            margin: 0.75rem 0 0 1.5rem;
+            padding-left: 1.5rem;
+            background-color: white; /* 白色背景 */
+        }
+
+        .news-content ul ul li {
+            color: black; /* 黑色文字 */
+            background-color: white; /* 白色背景 */
+        }
+
+        .news-content a {
+            color: var(--primary-blue);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .news-content a:hover {
+            color: var(--accent-orange);
+        }
+
+        .featured-box h4 {
+            color: var(--primary-blue);
+            margin-bottom: 0.75rem;
+            font-size: 1.2rem;
+        }
+
+        .featured-box p {
+            margin-bottom: 0;
+            color: var(--text-secondary-light);
+        }
+
+        .footer-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 4vw;
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+            text-decoration: none;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+        }
+
+        .footer-logo .highlight {
+            color: var(--primary-blue);
+        }
+
+        .footer-text {
+            color: var(--text-secondary-dark);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            font-size: 0.95rem;
+        }
+
+        .footer-copyright {
+            color: var(--text-secondary-dark);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: 0 1.5rem;
+            }
+
+            .news-container {
+                padding: 1.5rem;
+                margin: 0 1rem;
+            }
+
+            .news-title {
+                font-size: 1.75rem;
+            }
+
+            .news-meta {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+
+            .footer-container {
+                padding: 0 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo" onclick="scrollToTop()">Raina</a>
+            <ul class="nav-links">
+                <li><a href="index.html#technology">Technology</a></li>
+                <li><a href="index.html#team">Team</a></li>
+                <li><a href="index.html#news">News</a></li>
+                <li><a href="index.html#publications">Publications</a></li>
+                <li><a href="index.html#partnerships">Partnerships</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+                <li><a href="https://www.linkedin.com/company/103872386/admin/page-posts/published/" target="_blank" class="linkedin-link">
+                    <img src="Images/LinkedIn_logo.png" alt="LinkedIn" class="nav-linkedin-logo">
+                </a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main>
+        <div class="news-container">
+            <div class="news-header">
+                <h1 class="news-title">Raina Biosciences Unveils Breakthrough Generative AI Platform for mRNA
+                    Therapeutics Featured in Science</h1>
+                <div class="news-meta">
+                    <div class="news-date">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        August 28, 2025 14:01 ET
+                    </div>
+                </div>
+            </div>
+
+            <div class="news-content">
+
+                <div class="main-body-container article-body " id="main-body-container" itemprop="articleBody">
+                    <p align="center"><em>– GEMORNA is world’s first generative AI platform purpose-built for mRNA
+                            design and optimization, demonstrating state-of-the-art performance across diverse mRNA
+                            therapeutic applications –</em></p>
+                    <p align="center"><em>– GEMORNA designs optimized mRNA sequences efficiently, significantly
+                            accelerating drug discovery by eliminating the need for iterative sequence optimization
+                            –</em></p>
+                    <p align="center"><em>– Spin-out from MIT with early-stage angel backing and collaborations with
+                            leading pharma, biotech and academic institutions –</em></p>
+                    <p>CAMBRIDGE, Mass., Aug. 28, 2025 (GLOBE NEWSWIRE) -- Raina Biosciences Inc., (“Raina”), an mRNA
+                        technology and therapeutics company, today announced the publication of data from its generative
+                        AI platform in <em>Science</em>. The data supports Raina's pioneering approach to mRNA design
+                        using its GEMORNA platform to generate novel sequences with superior drug properties over
+                        existing mRNA discovery methods. Founded by a team with deep RNA therapeutics and AI expertise,
+                        the Company’s mission is to transform the mRNA-based therapeutics landscape by accelerating drug
+                        discovery timelines and opening new therapeutic areas for mRNA with best-in-class AI-designed
+                        therapeutics.</p>
+                    <p>The <em>Science</em> article, titled, "Deep generative models design mRNA sequences with enhanced
+                        translational capacity and stability," marks a significant landmark for optimizing novel mRNAs
+                        with enhanced expression and durability to facilitate a wide range of therapeutic mRNA
+                        applications.</p>
+                    <p>The article, which was published online today by the journal <em>Science</em>, is summarized as
+                        follows:</p>
+                    <ul type="disc">
+                        <li>Raina’s GEMORNA platform designs superior linear and circular mRNA drug molecules with
+                            optimized expression levels and durability, addressing two major issues that have limited
+                            the effectiveness of mRNA-based therapeutics</li>
+                        <li>GEMORNA is highly differentiated from prior RNA language models developed for predictive
+                            tasks through its direct design of novel sequences from a near infinite design space</li>
+                        <li>GEMORNA-generated mRNAs: <ul type="disc">
+                                <li>Elicited significantly higher immune response in mice compared to a leading
+                                    commercially available mRNA vaccine sequence, potentially supporting mRNA
+                                    therapeutic vaccine applications for diseases such as cancer</li>
+                                <li>Achieved up to a 150-fold increase in human erythropoietin (hEPO) expression
+                                    compared to an optimized benchmark, potentially supporting mRNA medicines for gene
+                                    therapy</li>
+                                <li>Demonstrated a 5-fold increase in CD19 CAR expression and a 2-fold improvement in
+                                    durability compared to a patented benchmark, resulting in nearly 100% anti-tumor
+                                    efficacy in primary human T cells, potentially supporting mRNA therapies for in vivo
+                                    CAR-T</li>
+                            </ul>
+                        </li>
+                    </ul>
+                    <p>"Raina’s GEMORNA platform is built upon a decade of the team’s foundational work in synthetic
+                        biology and artificial intelligence," said Jicong Cao, Ph.D., Chief Executive Officer and
+                        co-founder of Raina Biosciences, and corresponding author of the <em>Science</em> paper. "We are
+                        excited to work with industry-leading pharma and biotech companies to expand the usage of
+                        mRNA-based therapeutics while we prepare to build an internal pipeline."</p>
+                    <p>"Raina has the potential to transform mRNA therapeutics by rapidly and reliably generating novel
+                        sequences with greater performance, precision and efficacy," said Timothy Lu, M.D., Ph.D.,
+                        Raina’s Chairman of the Board and former MIT faculty member. "The GEMORNA platform could be a
+                        sea change for biopharma companies pursuing mRNA-based medicines beyond traditional infectious
+                        disease vaccines ranging from neoantigen cancer vaccines, <em>in vivo</em> CARs, to gene editing
+                        or gene therapy applications."</p>
+                    <p>The <em>Science </em>publication can be found <a
+                            href="https://www.globenewswire.com/Tracker?data=ErXSA8lGd0o8nbgj7f21CRvNLHOMqqFhL8ff6Mebv2_xHV63HiNsAq0Rjr-pbiyktS-LY8KsoF0I40NlB8NvU_twiQsdMRyTsoYgUCHCPdkifub3uJWaOtW2Ii1qsWii"
+                            rel="nofollow" target="_blank" title=""><u>here</u></a>.</p>
+                    <p>Based in Boston, Raina Biosciences is a spinout company from the Massachusetts Institute of
+                        Technology (MIT), founded by leaders in mRNA and AI with a strong track record in the biotech
+                        industry. <a
+                            href="https://www.globenewswire.com/Tracker?data=a0MkpJEDfdjl832eMG6h_KWhEXIytY2QzqLw19qFXkyU1MDuzzaxaEVoHsNCuy96xeAmXG2y23vM0tilDWIKrxOrF5nc5WvU_Y5mf42Mx9eHrDzr4zqYLwilDDkEhs1I"
+                            rel="nofollow" target="_blank" title=""><u>Jicong Cao, Ph.D.</u></a> (co-founder, Chief
+                        Executive Officer) is a former mRNA researcher at MIT and co-founder of Bota Biosciences. <a
+                            href="https://www.globenewswire.com/Tracker?data=FiB0qXlyx309h2Q8ZH3VPqA-qBqqiPLfvD5N0U06Vkqz22joXM09xhyEVxdGHQG-lRdbD5f1l2Vc51c6VKjr4llAWvCZfU3sWGFhL8gAgRXlGHrQD0toT2JAwpPUddPr"
+                            rel="nofollow" target="_blank" title=""><u>He Zhang, Ph.D.</u></a> (co-founder, Chief
+                        Technology Officer and first author of the <em>Science</em> paper) was previously a Senior Staff
+                        Scientist at Baidu Research. <a
+                            href="https://www.globenewswire.com/Tracker?data=emUvDLiZ3V3Sw1HUEttqqOA75MVoFosQXEpl1tlzdQHNzz_ct7Xm9bIiAokVtQ30h48BNiTsl6eKAMm1qayP81DNXGmFKIqy9DcP52RQpUjG7xKkTzaouEH8MaDgNJll"
+                            rel="nofollow" target="_blank" title=""><u>Timothy Lu, M.D., Ph.D.</u></a>, Raina’s
+                        co-founder and Chairman of the Board, is a serial biotech entrepreneur having co-founded a
+                        number of biotechnology and biopharmaceutical companies, and served on the MIT faculty from
+                        2010–2022. <a
+                            href="https://www.globenewswire.com/Tracker?data=ZQ-wYnWe5c3-zhIJ1QaaB_Y6A2Wu-LqgR_PmK1YdAnA9uReVLX2pwhqKzWWrucs-_2BOvsjIy679voan1AB9UfOrfE0YiuRkGXium0JP710hMO2-M7A8hdrciznMYX6V"
+                            rel="nofollow" target="_blank" title=""><u>Joel Edwards</u></a>, Chief Corporate Development
+                        Officer, brings over 25 years of leadership in corporate strategy and deal-making across
+                        biotech, including his tenure as Vice President of Corporate Strategy at Ionis Pharmaceuticals.
+                        Raina is also supported by its key scientific advisor <a
+                            href="https://www.globenewswire.com/Tracker?data=c8D-h06TRZmcCOqAbPyqplBhI_FY0jBjV_Sf-BDSCZDy6ypebmnPgNzFRf-LL0v0TbU8sxAtUQJzGCBX3AhFJdK4np39LGfGcBPh9uzgmjMpQ94iAvdqw-yqfPzSAfgg"
+                            rel="nofollow" target="_blank" title=""><u>Jeff Coller, Ph.D.</u></a>, Bloomberg
+                        Distinguished Professor and Inaugural Director of the RNA Innovation Center at Johns Hopkins
+                        University. Raina closed an angel round of $5.7 million upon company formation.</p>
+                    <p><strong>About Raina Biosciences</strong><br><a
+                            href="https://www.globenewswire.com/Tracker?data=JmD4ObQlWgOqyoBHhHfNvArLEMOL71Y7aGM7bDEdevbrivXEjuNEdGLzr7y-mziV5R51aOBwZX8nVOYK_Iiw1Q=="
+                            rel="nofollow" target="_blank" title=""><u>Raina</u></a> is pioneering the world's first and
+                        leading generative AI platform for mRNA-based therapeutics. Using its proprietary platform,
+                        GEMORNA, Raina navigates new frontiers in mRNA engineering to design sequences with optimal
+                        profiles for expression, durability, and stability. Raina is partnering with leading pharma and
+                        biotech companies to create next generation and best-in-class mRNA-based therapeutics. To learn
+                        more about Raina Biosciences visit <a
+                            href="https://www.globenewswire.com/Tracker?data=zeanQUUba7Kz8VQCRi8AFTnje0f9xcUg4Cyb1TxE6lPc02IeW7wgWmfG5HQi0z_XfPTjayARvzSWE-1VquMi924WEpjcRPqZfJoajayuIiY="
+                            rel="nofollow" target="_blank" title=""><u>www.rainabio.com</u></a> and follow us on <a
+                            href="https://www.globenewswire.com/Tracker?data=S1U75_Ci7z2nEvt2V56vxwlUK_cNWeUMeNCDpYNXuxJ0lqRKeolRF0J9J4ArkdY8AixUsFLrbEsNmT2awNSw4yvA5U24M5XWTOj3sgTjl8uHcGOjmU_auSPgW75mImt8oMUKeN1JkQDQmDz0RgI3rw=="
+                            rel="nofollow" target="_blank" title=""><u>LinkedIn</u></a>.</p>
+                    <p>Media Contact:<br>Kelli Perkins<br>kelli@redhousecomms.com</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer - 与主页风格保持一致 -->
+    <footer>
+        <div class="footer-container">
+            <a class="footer-logo">Raina</a>
+            <p class="footer-text">Designing mRNAs with generative AI excellence</p>
+            <p class="footer-copyright">&copy; 2025 Raina Biosciences. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

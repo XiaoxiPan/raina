@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raina - Decoding RNA with AI</title>
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --text-primary: #1a1a1a;
+            --text-secondary: #6b7280;
+            --background: #ffffff;
+            --surface: #f8fafc;
+            --border: #e5e7eb;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 25%, #16213e 75%, #0f0f23 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+            animation: backgroundShift 20s ease-in-out infinite;
+        }
+        
+        @keyframes backgroundShift {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(2deg); }
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(16, 18, 46, 0.95) !important;
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .navbar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(120, 119, 198, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .navbar:hover::before {
+            opacity: 1;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #667eea, #764ba2, #667eea);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: logoShine 3s ease-in-out infinite;
+            transition: all 0.3s ease;
+        }
+        
+        @keyframes logoShine {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .logo:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 15px rgba(102, 126, 234, 0.5));
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-links a:hover {
+            color: #667eea !important;
+            text-shadow: 0 0 20px rgba(102, 126, 234, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background: var(--primary-gradient);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(10, 10, 10, 0.9) 0%, rgba(26, 26, 46, 0.9) 50%, rgba(22, 33, 62, 0.9) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.2));
+            opacity: 0.6;
+            transform: skewX(-15deg);
+            transform-origin: top;
+            animation: heroShift 8s ease-in-out infinite;
+        }
+        
+        @keyframes heroShift {
+            0%, 100% { transform: skewX(-15deg) translateX(0); }
+            50% { transform: skewX(-10deg) translateX(20px); }
+        }
+
+        .hero-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+            animation: titleGlow 4s ease-in-out infinite;
+        }
+        
+        @keyframes titleGlow {
+            0%, 100% { text-shadow: 0 0 30px rgba(255, 255, 255, 0.5); }
+            50% { text-shadow: 0 0 50px rgba(102, 126, 234, 0.8), 0 0 70px rgba(102, 126, 234, 0.4); }
+        }
+
+        .hero-content .highlight {
+            background: linear-gradient(45deg, #667eea, #764ba2, #667eea, #f093fb);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .hero-content p {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.6);
+        }
+        
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .rna-visual {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            font-weight: 600;
+            animation: float 6s ease-in-out infinite;
+            box-shadow: var(--shadow);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Section Styles */
+        .section {
+            padding: 5rem 0;
+            background: transparent;
+            position: relative;
+        }
+        
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            pointer-events: none;
+        }
+
+        .section-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-tag {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .section-description {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Technology Section - Asimov Style */
+        .tech-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin-top: 4rem;
+            align-items: start;
+        }
+
+        .tech-content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .tech-visual {
+            position: relative;
+            height: 500px;
+            background: var(--primary-gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .tech-visual::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+        }
+
+        .tech-visual-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+            transition: all 0.5s ease;
+        }
+
+        .tech-visual-content h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            transition: all 0.5s ease;
+        }
+
+        .tech-visual-content p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            transition: all 0.5s ease;
+        }
+
+        .tech-visual-content .tech-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            display: block;
+            transition: all 0.5s ease;
+        }
+
+        .tech-visual-state {
+            opacity: 0;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+
+        .tech-visual-state.active {
+            opacity: 1;
+        }
+
+        .tech-visual-state .tech-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            display: block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Interactive states for different content */
+        .tech-visual[data-active="biology"] {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .tech-visual[data-active="validation"] {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .tech-visual[data-active="ai"] {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .tech-feature-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: slideInUp 0.6s ease forwards;
+        }
+
+        .tech-feature-item:nth-child(1) { animation-delay: 0.1s; }
+        .tech-feature-item:nth-child(2) { animation-delay: 0.2s; }
+        .tech-feature-item:nth-child(3) { animation-delay: 0.3s; }
+
+        .tech-feature-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+            border: 1px solid rgba(102, 126, 234, 0.5);
+        }
+
+        .tech-feature-item h3 {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .tech-feature-item p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        @keyframes slideInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+            border: 1px solid rgba(102, 126, 234, 0.5);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-gradient);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .feature-description {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        /* Team Section */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .team-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+            border: 1px solid rgba(102, 126, 234, 0.5);
+        }
+
+        .team-avatar {
+            width: 100%;
+            height: 200px;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            font-weight: 600;
+            overflow: hidden;
+        }
+
+        .team-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .team-info {
+            padding: 1.5rem;
+        }
+
+        .team-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .team-role {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        /* News and Publications */
+        .news-grid, .publications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .publications-grid {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .news-card, .publication-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .news-card:hover, .publication-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+            border: 1px solid rgba(102, 126, 234, 0.5);
+        }
+
+        .news-card a:hover .news-title {
+            color: #667eea;
+            transition: color 0.3s ease;
+        }
+
+        /* Publications Styles */
+        .publication-image {
+            width: 100%;
+            height: 120px;
+            overflow: hidden;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .publication-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .publication-placeholder {
+            font-size: 1.8rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .publication-authors {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+            font-style: italic;
+        }
+
+        .publication-card a:hover .publication-title {
+            color: #667eea;
+            transition: color 0.3s ease;
+        }
+
+        /* LinkedIn Link */
+        .linkedin-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.9) !important;
+            transition: color 0.3s ease;
+        }
+
+        .linkedin-link:hover {
+            color: #0077B5 !important;
+            text-shadow: 0 0 10px rgba(0, 119, 181, 0.5);
+        }
+        
+        .linkedin-link svg {
+            fill: rgba(255, 255, 255, 0.9) !important;
+            transition: fill 0.3s ease;
+        }
+        
+        .linkedin-link:hover svg {
+            fill: #0077B5 !important;
+        }
+
+        /* See More Button */
+        .see-more-btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .see-more-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .partnership-details {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--surface);
+            border-radius: 10px;
+            border-left: 3px solid #667eea;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .news-content, .publication-content {
+            padding: 1.5rem;
+        }
+        
+        .publication-content {
+            padding: 1.2rem;
+        }
+
+        .news-title, .publication-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.95);
+        }
+        
+        .publication-title {
+            font-size: 1rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .news-excerpt, .publication-meta {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        /* Contact Section */
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin-top: 3rem;
+        }
+
+        .contact-form {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a1a1a;
+            color: white;
+            padding: 3rem 0 1rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .footer-text {
+            color: #9ca3af;
+            margin-bottom: 2rem;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #374151;
+            padding-top: 2rem;
+            color: #6b7280;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .contact-content {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            /* Mobile Technology Section */
+            .tech-features {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .tech-visual {
+                height: 300px;
+                order: -1;
+            }
+
+            .tech-visual-content h3 {
+                font-size: 1.5rem;
+            }
+
+            /* Mobile Team Section */
+            .team-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+        }
+
+        /* Background Pattern */
+        .bg-pattern {
+            position: relative;
+        }
+
+        .bg-pattern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: radial-gradient(circle at 2px 2px, rgba(102, 126, 234, 0.1) 1px, transparent 0);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">Raina</div>
+            <ul class="nav-links">
+                <li><a href="#technology">Technology</a></li>
+                <li><a href="#team">Team</a></li>
+                <li><a href="#news">News</a></li>
+                <li><a href="#publications">Publications</a></li>
+                <li><a href="#partnerships">Partnerships</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><a href="https://www.linkedin.com/company/raina-biosciences/" target="_blank" class="linkedin-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20.447 20.452H16.893V14.883C16.893 13.555 16.866 11.846 15.041 11.846C13.188 11.846 12.905 13.291 12.905 14.785V20.452H9.351V9H12.765V10.561H12.811C13.288 9.661 14.448 8.711 16.181 8.711C19.782 8.711 20.448 11.081 20.448 14.166V20.452H20.447ZM5.337 7.433C4.193 7.433 3.274 6.507 3.274 5.368C3.274 4.23 4.194 3.305 5.337 3.305C6.477 3.305 7.401 4.23 7.401 5.368C7.401 6.507 6.476 7.433 5.337 7.433ZM7.119 20.452H3.555V9H7.119V20.452ZM22.225 0H1.771C0.792 0 0 0.774 0 1.729V22.271C0 23.227 0.792 24 1.771 24H22.222C23.2 24 24 23.227 24 22.271V1.729C24 0.774 23.2 0 22.222 0H22.225Z"/>
+                    </svg>
+                </a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1>
+                    <span class="highlight">Decoding RNA</span><br>
+                    with the language of life
+                </h1>
+                <p>
+                    Raina is revolutionizing mRNA therapeutics with GEMORNA, our cutting-edge generative AI platform that unlocks the full potential of mRNA design.
+                </p>
+                <a href="#technology" class="cta-button">Explore Our Technology</a>
+            </div>
+            <div class="hero-visual">
+                <div class="rna-visual">
+                    🧬 GEMORNA
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Section -->
+    <section id="technology" class="section bg-pattern">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-tag">Technology</div>
+                <h2 class="section-title">
+                    Advancing mRNA therapeutics with AI-driven design
+                </h2>
+                <p class="section-description">
+                    Our GEMORNA platform combines deep expertise in mRNA biology with cutting-edge AI to solve the fundamental challenges of mRNA design.
+                </p>
+            </div>
+
+            <div class="tech-features">
+                <div class="tech-content-grid">
+                    <div class="tech-feature-item" data-tech="biology" onmouseenter="showTechState('biology')" onmouseleave="showTechState('default')">
+                        <h3>Deep mRNA Biology Expertise</h3>
+                        <p>Decades of expertise in RNA biology and drug development guide our AI tools for precise mRNA optimization.</p>
+                    </div>
+
+                    <div class="tech-feature-item" data-tech="validation" onmouseenter="showTechState('validation')" onmouseleave="showTechState('default')">
+                        <h3>High-throughput Validation</h3>
+                        <p>Rapid synthesis and parallel screening of AI-designed sequences accelerate therapeutic discovery with unmatched speed.</p>
+                    </div>
+
+                    <div class="tech-feature-item" data-tech="ai" onmouseenter="showTechState('ai')" onmouseleave="showTechState('default')">
+                        <h3>Generative AI Engine</h3>
+                        <p>Our proprietary AI engine explores vast design spaces to generate candidates with enhanced expression, stability, and potency.</p>
+                    </div>
+                </div>
+
+                <div class="tech-visual" id="techVisual" data-active="default">
+                    <!-- Default state -->
+                    <div class="tech-visual-state active" id="state-default">
+                        <span class="tech-icon">🧬</span>
+                        <h3>GEMORNA</h3>
+                        <p>AI-Powered mRNA Design Platform</p>
+                    </div>
+
+                    <!-- Biology state -->
+                    <div class="tech-visual-state" id="state-biology">
+                        <span class="tech-icon">🔬</span>
+                        <h3>mRNA Biology</h3>
+                        <p>Expert biological insights drive precise optimization</p>
+                    </div>
+
+                    <!-- Validation state -->
+                    <div class="tech-visual-state" id="state-validation">
+                        <span class="tech-icon">⚡</span>
+                        <h3>High-throughput Testing</h3>
+                        <p>Rapid experimental validation at scale</p>
+                    </div>
+
+                    <!-- AI state -->
+                    <div class="tech-visual-state" id="state-ai">
+                        <span class="tech-icon">🤖</span>
+                        <h3>AI Intelligence</h3>
+                        <p>Advanced algorithms design superior sequences</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section id="team" class="section">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-tag">Team</div>
+                <h2 class="section-title">Meet our world-class team</h2>
+                <p class="section-description">
+                    Leading experts in RNA biology, AI, and drug development working together to transform mRNA therapeutics.
+                </p>
+            </div>
+
+            <div class="team-grid">
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img src="TimothyLu.png" alt="Timothy Lu" onerror="this.parentElement.innerHTML='TL'">
+                    </div>
+                    <div class="team-info">
+                        <div class="team-name">Timothy Lu</div>
+                        <div class="team-role">M.D., Ph.D<br>Co-Founder, Chairman</div>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img src="JicongCao.jfif" alt="Jicong Cao" onerror="this.parentElement.innerHTML='JC'">
+                    </div>
+                    <div class="team-info">
+                        <div class="team-name">Jicong Cao</div>
+                        <div class="team-role">Ph.D<br>Co-Founder, CEO</div>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img src="HeZhang.jfif" alt="He Zhang" onerror="this.parentElement.innerHTML='HZ'">
+                    </div>
+                    <div class="team-info">
+                        <div class="team-name">He Zhang</div>
+                        <div class="team-role">Ph.D<br>Co-Founder, CTO</div>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img src="JoelEdwards.jfif" alt="Joel Edwards" onerror="this.parentElement.innerHTML='JE'">
+                    </div>
+                    <div class="team-info">
+                        <div class="team-name">Joel Edwards</div>
+                        <div class="team-role">M.S., MBA<br>Corporate Development</div>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img src="JeffColler.jfif" alt="Jeff Coller" onerror="this.parentElement.innerHTML='JC'">
+                    </div>
+                    <div class="team-info">
+                        <div class="team-name">Jeff Coller</div>
+                        <div class="team-role">Ph.D<br>Scientific Advisor<br>Bloomberg Distinguished Professor, JHU</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- News Section -->
+    <section id="news" class="section">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-tag">Latest News</div>
+                <h2 class="section-title">Company & Industry Updates</h2>
+                <p class="section-description">
+                    Stay updated with our latest breakthroughs and industry developments in mRNA therapeutics.
+                </p>
+            </div>
+
+            <!-- Company News -->
+            <div style="margin-bottom: 3rem;">
+                <h3 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 2rem; color: var(--text-primary);">Company News</h3>
+                <div class="news-grid">
+                    <div class="news-card">
+                        <div class="news-content">
+                            <a href="https://www.linkedin.com/feed/update/urn:li:activity:7349104579264860161/" target="_blank" style="text-decoration: none; color: inherit;">
+                                <h3 class="news-title">GEMORNA Platform Advances in vivo CAR-T Therapies</h3>
+                                <p class="news-excerpt">Experimental data underscores the untapped potential of mRNA sequence optimization by GEMORNA platform in advancing in vivo CAR-T therapies</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="news-card">
+                        <div class="news-content">
+                            <a href="https://www.linkedin.com/feed/update/urn:li:activity:7338607200094822401/" target="_blank" style="text-decoration: none; color: inherit;">
+                                <h3 class="news-title">mRNA Vaccines Surpass Commercial Benchmarks</h3>
+                                <p class="news-excerpt">Raina creates mRNA vaccines that consistently surpass existing commercial or patented benchmarks</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="news-card">
+                        <div class="news-content">
+                            <a href="https://www.linkedin.com/feed/update/urn:li:activity:7338262889977233408/?actorCompanyId=103872386" target="_blank" style="text-decoration: none; color: inherit;">
+                                <h3 class="news-title">Bio International Boston Partnership Meetings</h3>
+                                <p class="news-excerpt">The team at Raina is looking forward to our partnering meetings at Bio International in Boston</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="news-card">
+                        <div class="news-content">
+                            <a href="https://www.linkedin.com/pulse/experimentally-validated-generative-ai-platform-cds-rfxze/?trackingId=yytZCeD1WzI0nhG4RrzYJg%3D%3D" target="_blank" style="text-decoration: none; color: inherit;">
+                                <h3 class="news-title">Experimentally Validated Generative AI Platform</h3>
+                                <p class="news-excerpt">Experimentally validated Generative AI platform for CDS optimization</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="news-card">
+                        <div class="news-content">
+                            <a href="https://www.linkedin.com/feed/update/urn:li:activity:7246907974391095297/?actorCompanyId=103872386" target="_blank" style="text-decoration: none; color: inherit;">
+                                <h3 class="news-title">Bio Europe Conference Participation</h3>
+                                <p class="news-excerpt">Raina Biosciences will be attending the Bio Europe conference in November</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Industry News -->
+            <div>
+                <h3 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 2rem; color: var(--text-primary);">Industry News</h3>
+                <div class="news-grid">
+                    <div class="news-card">
+                        <div class="news-content">
+                            <a href="https://www.reuters.com/business/healthcare-pharmaceuticals/eu-regulator-backs-modernas-updated-covid-vaccine-2025-07-25/?utm_source=chatgpt.com" target="_blank" style="text-decoration: none; color: inherit;">
+                                <h3 class="news-title">EU Regulator Backs Moderna's Updated COVID Vaccine</h3>
+                                <p class="news-excerpt">EU regulator backs Moderna's updated COVID vaccine</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="news-card">
+                        <div class="news-content">
+                            <a href="https://www.fiercebiotech.com/biotech/abbvie-reels-capstan-21b-buyout-charting-course-vivo-car-t-market" target="_blank" style="text-decoration: none; color: inherit;">
+                                <h3 class="news-title">AbbVie's $2.1B Capstan Acquisition</h3>
+                                <p class="news-excerpt">AbbVie reels in Capstan in $2.1B buyout, charting course for in vivo CAR-T market</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="news-card">
+                        <div class="news-content">
+                            <a href="https://www.fiercebiotech.com/biotech/lilly-talks-over-13b-deal-gene-editing-partner-verve-ft" target="_blank" style="text-decoration: none; color: inherit;">
+                                <h3 class="news-title">Eli Lilly's $1B Verve Therapeutics Deal</h3>
+                                <p class="news-excerpt">Eli Lilly pays $1B upfront to buy gene editing partner Verve Therapeutics</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="news-card">
+                        <div class="news-content">
+                            <a href="https://abcnews.go.com/Health/personal-vaccine-reduce-risk-pancreatic-cancer-returning-after/story?id=118979678&utm_source=chatgpt.com" target="_blank" style="text-decoration: none; color: inherit;">
+                                <h3 class="news-title">Personal Vaccine for Pancreatic Cancer</h3>
+                                <p class="news-excerpt">Personal vaccine may reduce risk of pancreatic cancer returning after surgery, small study finds</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="news-card">
+                        <div class="news-content">
+                            <a href="https://www.fiercebiotech.com/biotech/bristol-myers-inks-11b-biontech-deal-join-bispecific-gold-rush-leaping-ahead-merck-and" target="_blank" style="text-decoration: none; color: inherit;">
+                                <h3 class="news-title">Bristol Myers' $11B BioNTech Partnership</h3>
+                                <p class="news-excerpt">Bristol Myers inks $11B BioNTech deal to join bispecific gold rush, leaping ahead of Merck and Pfizer</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Publications Section -->
+    <section id="publications" class="section">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-tag">Publications</div>
+                <h2 class="section-title">Scientific Publications</h2>
+                <p class="section-description">
+                    Our research contributions to advancing the field of mRNA therapeutics and synthetic biology.
+                </p>
+            </div>
+
+            <div class="publications-grid">
+                <div class="publication-card">
+                    <div class="publication-image">
+                        <img src="biorxiv_logo.png" alt="bioRxiv Publication" onerror="this.parentElement.innerHTML='<div class=&quot;publication-placeholder&quot;>📄</div>'">
+                    </div>
+                    <div class="publication-content">
+                        <a href="https://www.biorxiv.org/content/10.1101/2024.06.20.599727v1" target="_blank" style="text-decoration: none; color: inherit;">
+                            <h3 class="publication-title">Deep generative models generate mRNA sequences with enhanced translation capacity and stability</h3>
+                            <p class="publication-meta">
+                                <strong>bioRxiv</strong> • June 20, 2024<br>
+                                <span class="publication-authors">Raina Team</span>
+                            </p>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="publication-card">
+                    <div class="publication-image">
+                        <img src="nature_red_logo.jpg" alt="Nature Publication" onerror="this.parentElement.innerHTML='<div class=&quot;publication-placeholder&quot;>📄</div>'">
+                    </div>
+                    <div class="publication-content">
+                        <a href="https://www.nature.com/articles/s41586-023-06127-z" target="_blank" style="text-decoration: none; color: inherit;">
+                            <h3 class="publication-title">Algorithm for optimized mRNA design improves stability and immunogenicity</h3>
+                            <p class="publication-meta">
+                                <strong>Nature</strong> • May 02, 2023<br>
+                                <span class="publication-authors">He Zhang, Jicong Cao, Timothy Lu</span>
+                            </p>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="publication-card">
+                    <div class="publication-image">
+                        <img src="Nature-Communications.png" alt="Nature Communications Publication" onerror="this.parentElement.innerHTML='<div class=&quot;publication-placeholder&quot;>📄</div>'">
+                    </div>
+                    <div class="publication-content">
+                        <a href="https://www.nature.com/articles/s41467-021-24436-7" target="_blank" style="text-decoration: none; color: inherit;">
+                            <h3 class="publication-title">High-throughput 5′ UTR engineering for enhanced protein production in non-viral gene therapies</h3>
+                            <p class="publication-meta">
+                                <strong>Nature Communications</strong> • July 06, 2021<br>
+                                <span class="publication-authors">Timothy Lu, He Zhang</span>
+                            </p>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="publication-card">
+                    <div class="publication-image">
+                        <img src="Nature-Communications.png" alt="Nature Communications 2019" onerror="this.parentElement.innerHTML='<div class=&quot;publication-placeholder&quot;>📄</div>'">
+                    </div>
+                    <div class="publication-content">
+                        <a href="https://www.nature.com/articles/s41467-019-10912-8" target="_blank" style="text-decoration: none; color: inherit;">
+                            <h3 class="publication-title">A high-throughput screening and computation platform for identifying synthetic promoters with enhanced cell-state specificity (SPECS)</h3>
+                            <p class="publication-meta">
+                                <strong>Nature Communications</strong> • June 28, 2019<br>
+                                <span class="publication-authors">Jicong Cao, Timothy Lu</span>
+                            </p>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="publication-card">
+                    <div class="publication-image">
+                        <img src="pnas_logo.png" alt="PNAS Publication" onerror="this.parentElement.innerHTML='<div class=&quot;publication-placeholder&quot;>📄</div>'">
+                    </div>
+                    <div class="publication-content">
+                        <a href="https://www.pnas.org/doi/10.1073/pnas.1517883113" target="_blank" style="text-decoration: none; color: inherit;">
+                            <h3 class="publication-title">Multiplexed barcoded CRISPR-Cas9 screening enabled by CombiGEM</h3>
+                            <p class="publication-meta">
+                                <strong>Proceedings of National Academy of Sciences</strong> • February 10, 2016<br>
+                                <span class="publication-authors">Timothy Lu, He Zhang, Jicong Cao</span>
+                            </p>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="publication-card">
+                    <div class="publication-image">
+                        <img src="nature_biotechnology_logo.png" alt="Nature Biotechnology Publication" onerror="this.parentElement.innerHTML='<div class=&quot;publication-placeholder&quot;>📄</div>'">
+                    </div>
+                    <div class="publication-content">
+                        <a href="https://www.nature.com/articles/nbt.3326" target="_blank" style="text-decoration: none; color: inherit;">
+                            <h3 class="publication-title">Massively parallel high-order combinatorial genetics in human cells</h3>
+                            <p class="publication-meta">
+                                <strong>Nature Biotechnology</strong> • September 01, 2015<br>
+                                <span class="publication-authors">Timothy Lu, Jicong Cao</span>
+                            </p>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="publication-card">
+                    <div class="publication-image">
+                        <img src="cell_press_logo.jfif" alt="Cell Publication" onerror="this.parentElement.innerHTML='<div class=&quot;publication-placeholder&quot;>📄</div>'">
+                    </div>
+                    <div class="publication-content">
+                        <a href="https://www.cell.com/cell/fulltext/S0092-8674(17)31143-1?_returnURL=https%3A%2F%2Flinkinghub.elsevier.com%2Fretrieve%2Fpii%2FS0092867417311431%3Fshowall%3Dtrue" target="_blank" style="text-decoration: none; color: inherit;">
+                            <h3 class="publication-title">Synthetic RNA-based immunomodulatory gene circuits for cancer immunotherapy</h3>
+                            <p class="publication-meta">
+                                <strong>Cell</strong> • October 19, 2017<br>
+                                <span class="publication-authors">He Zhang, Timothy Lu</span>
+                            </p>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="publication-card">
+                    <div class="publication-image">
+                        <img src="science_red_logo.png" alt="Science Publication" onerror="this.parentElement.innerHTML='<div class=&quot;publication-placeholder&quot;>📄</div>'">
+                    </div>
+                    <div class="publication-content">
+                        <a href="https://www.science.org/doi/10.1126/science.aag0511" target="_blank" style="text-decoration: none; color: inherit;">
+                            <h3 class="publication-title">Continuous genetic recording with self-targeting CRISPR-Cas in human cells</h3>
+                            <p class="publication-meta">
+                                <strong>Science</strong> • August 18, 2016<br>
+                                <span class="publication-authors">Timothy Lu, Jicong Cao, He Zhang</span>
+                            </p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Partnerships Section -->
+    <section id="partnerships" class="section">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-tag">Partnerships</div>
+                <h2 class="section-title">Collaboration Models</h2>
+                <p class="section-description">
+                    Flexible partnership options to accelerate your mRNA therapeutic development programs.
+                </p>
+            </div>
+
+            <div class="tech-features">
+                <div class="feature-card">
+                    <div class="feature-icon">🔬</div>
+                    <h3 class="feature-title">End-to-End Design</h3>
+                    <p class="feature-description">
+                        Complete AI-driven mRNA design with synthesis and validation, reducing risk and accelerating development.
+                    </p>
+                    <button class="see-more-btn" onclick="toggleDetails('end-to-end')">See More</button>
+                    <div class="partnership-details" id="end-to-end" style="display: none;">
+                        <p>Raina offers an End-to-End Design partnership model that seamlessly integrates AI-powered mRNA design, high-throughput gene synthesis, and in vitro experimental screening and validation. This comprehensive approach ensures that our partners receive functionally validated mRNA sequences with superior expression and durability. By uniting computational innovation with wet-lab confirmation, this partnership minimizes development risk and accelerates time to validated leads—empowering partners to move forward with confidence.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">💻</div>
+                    <h3 class="feature-title">In Silico Design</h3>
+                    <p class="feature-description">
+                        Fast, computationally-optimized mRNA designs for partners with in-house experimental capabilities.
+                    </p>
+                    <button class="see-more-btn" onclick="toggleDetails('in-silico')">See More</button>
+                    <div class="partnership-details" id="in-silico" style="display: none;">
+                        <p>Raina's In Silico Design partnership provides collaborators with rapid access to AI-generated mRNA candidates through our proprietary GEMORNA platform. This model focuses on computational design only, delivering sequences optimized for expression, stability, and other key properties—entirely in silico, without requiring lab validation. It's ideal for partners who have their own experimental capabilities and are looking for fast, cost-effective, and high-quality sequence design to accelerate internal discovery and testing.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🤝</div>
+                    <h3 class="feature-title">Custom Partnerships</h3>
+                    <p class="feature-description">
+                        Tailored collaborations from gene synthesis to AI-driven optimization for diverse therapeutic needs.
+                    </p>
+                    <button class="see-more-btn" onclick="toggleDetails('custom')">See More</button>
+                    <div class="partnership-details" id="custom" style="display: none;">
+                        <p>Raina offers flexible collaboration models tailored to your specific needs — from pipeline co-development and high-throughput gene synthesis to target-specific mRNA optimization, AI model integration, and beyond. Whether you're exploring novel modalities or scaling existing programs, we are open to building customized solutions that align with your goals and timelines.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎓</div>
+                    <h3 class="feature-title">Academic Collaboration</h3>
+                    <p class="feature-description">
+                        Supporting academic research through non-profit collaborations and platform access.
+                    </p>
+                    <button class="see-more-btn" onclick="toggleDetails('academic')">See More</button>
+                    <div class="partnership-details" id="academic" style="display: none;">
+                        <p>Raina welcomes academic partnerships through non-profit research collaborations. We support investigators advancing fundamental RNA science or translational research by providing access to our mRNA design platform, experimental tools, and expertise. Together, we aim to accelerate discovery and innovation in mRNA-based therapeutics.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📄</div>
+                    <h3 class="feature-title">Product and Library License</h3>
+                    <p class="feature-description">
+                        Access to validated mRNA components and UTR libraries for accelerated development.
+                    </p>
+                    <button class="see-more-btn" onclick="toggleDetails('license')">See More</button>
+                    <div class="partnership-details" id="license" style="display: none;">
+                        <p>Raina provides partners with access to validated mRNA components, including widely used therapeutic mRNAs and high-performance UTRs optimized for expression and stability. We also offer UTR libraries, composed of rigorously screened and functionally validated sequences, enabling partners to further optimize and identify the most effective UTRs across diverse therapeutic targets. This licensing model accelerates internal development by leveraging Raina's proven designs and deep RNA engineering expertise.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-tag">Contact Us</div>
+                <h2 class="section-title">Let's unlock the potential of mRNA therapeutics</h2>
+                <p class="section-description">
+                    Ready to accelerate your mRNA therapeutic development? Reach out to discuss how we can collaborate.
+                </p>
+            </div>
+
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3 style="margin-bottom: 2rem; font-size: 1.5rem; color: rgba(255, 255, 255, 0.95);">Get in Touch</h3>
+                    <div style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px); padding: 2rem; border-radius: 20px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.2);">
+                        <p style="margin-bottom: 1.5rem; color: rgba(255, 255, 255, 0.8);">
+                            Whether you're developing vaccines, therapeutics, or exploring new applications for mRNA technology, our team is here to help accelerate your programs.
+                        </p>
+                        <div style="margin-bottom: 1rem; color: rgba(255, 255, 255, 0.95);">
+                            <strong>Partnership Opportunities:</strong>
+                        </div>
+                        <ul style="color: rgba(255, 255, 255, 0.8); margin-left: 1.5rem;">
+                            <li>End-to-end mRNA design and validation</li>
+                            <li>In silico optimization services</li>
+                            <li>Academic research collaborations</li>
+                            <li>Custom partnership models</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="contact-form">
+                    <form>
+                        <div class="form-group">
+                            <label class="form-label">First Name *</label>
+                            <input type="text" class="form-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Company *</label>
+                            <input type="text" class="form-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Message *</label>
+                            <textarea class="form-textarea" required placeholder="Tell us about your project and how we can help..."></textarea>
+                        </div>
+
+                        <button type="submit" class="submit-button">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">Raina</div>
+            <p class="footer-text">
+                Decoding RNA with the language of life through AI-powered mRNA therapeutic design.
+            </p>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Raina Biosciences. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar background change on scroll
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 100) {
+                navbar.style.background = 'rgba(255, 255, 255, 0.98)';
+            } else {
+                navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+            }
+        });
+
+        // Form submission handling
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('感谢您的留言！我们会尽快与您联系。');
+        });
+
+        // Partnership "See More" functionality
+        function toggleDetails(id) {
+            const details = document.getElementById(id);
+            const button = details.previousElementSibling;
+            
+            if (details.style.display === 'none') {
+                details.style.display = 'block';
+                button.textContent = 'See Less';
+            } else {
+                details.style.display = 'none';
+                button.textContent = 'See More';
+            }
+        }
+
+        // Technology interactive functionality
+        function showTechState(state) {
+            const visual = document.getElementById('techVisual');
+            const allStates = document.querySelectorAll('.tech-visual-state');
+            const targetState = document.getElementById(`state-${state}`);
+            
+            // Update visual background
+            visual.setAttribute('data-active', state);
+            
+            // Hide all states
+            allStates.forEach(s => s.classList.remove('active'));
+            
+            // Show target state
+            if (targetState) {
+                targetState.classList.add('active');
+            }
+        }
+
+        // Add entrance animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards for animations
+        document.querySelectorAll('.feature-card, .team-card, .news-card, .publication-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
